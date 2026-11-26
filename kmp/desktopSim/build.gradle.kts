@@ -19,13 +19,13 @@ compose.desktop {
     application {
         mainClass = "com.colorhurry.desktop.MainKt"
         nativeDistributions {
-            packageName = "ColorHurryKMP"
+            packageName = "ColorHurryKMPSim"
             packageVersion = "1.0.0"
         }
     }
 }
 
-// `./gradlew :desktopApp:run --args="--script ../../crates/sim/scripts/caller-round.txt"`
+// `./gradlew :desktopSim:run --args="--script ../../crates/sim/scripts/caller-round.txt"`
 tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
     workingDir = rootDir
 }

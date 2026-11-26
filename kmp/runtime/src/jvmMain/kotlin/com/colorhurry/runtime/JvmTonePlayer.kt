@@ -1,8 +1,6 @@
-package com.colorhurry.desktop
+package com.colorhurry.runtime
 
 import com.colorhurry.core.ToneSequence
-import com.colorhurry.runtime.TonePlayer
-import com.colorhurry.runtime.ToneSynth
 import java.util.concurrent.LinkedBlockingQueue
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
@@ -10,7 +8,7 @@ import javax.sound.sampled.SourceDataLine
 import kotlin.concurrent.thread
 
 /** Plays the samples of [ToneSynth] through Java Sound, one sequence after the other. */
-class JvmTonePlayer : TonePlayer {
+public class JvmTonePlayer : TonePlayer {
     private val queue = LinkedBlockingQueue<Pair<Long, ByteArray>>()
     @Volatile private var generation = 0L
     private val line: SourceDataLine? = runCatching {
@@ -55,8 +53,8 @@ class JvmTonePlayer : TonePlayer {
 }
 
 /** No sound, for headless runs. */
-object SilentTonePlayer : TonePlayer {
-    override fun play(sequence: ToneSequence) = Unit
+public object SilentTonePlayer : TonePlayer {
+    override fun play(sequence: ToneSequence): Unit = Unit
 
-    override fun stop() = Unit
+    override fun stop(): Unit = Unit
 }

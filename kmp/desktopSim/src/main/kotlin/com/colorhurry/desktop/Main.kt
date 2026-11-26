@@ -7,6 +7,8 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.colorhurry.runtime.Capabilities
 import com.colorhurry.runtime.GameController
+import com.colorhurry.runtime.JvmTonePlayer
+import com.colorhurry.runtime.SilentTonePlayer
 import com.colorhurry.ui.GameScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher

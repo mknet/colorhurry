@@ -27,12 +27,17 @@ Manual: this run of Gradle is the check.
 - **THEN** the Orbit tests enter Caller, run a countdown on virtual time and see the tones and radio ops as side effects
 
 ### Requirement: KMP shells
-The KMP port SHALL offer an Android app, an iOS app, a macOS app, a watchOS app, a desktop simulator and a browser Caller on the KMP runtime. They SHALL contain no game rules, tone tables or payload format of their own, and they SHALL follow the shell rules of `shell-integration` (Pause and Resume, Reset, CallerOnly on Apple).
+The KMP port SHALL offer an Android app, an iOS app, a macOS app, a watchOS app, a Compose Desktop game app for the Mac, a desktop simulator and a browser Caller on the KMP runtime. They SHALL contain no game rules, tone tables or payload format of their own, and they SHALL follow the shell rules of `shell-integration` (Pause and Resume, Reset, CallerOnly on Apple).
 
 #### Scenario: KMP Caller with a board Picker
 Manual: needs a board and a KMP app.
 - **WHEN** a KMP app is in Caller on channel N and a board Picker on channel N applies the target color
 - **THEN** the app completes the task and starts the next round
+
+#### Scenario: Compose Mac app scans with the Apple radio code
+Manual: needs a Mac with Bluetooth and a board.
+- **WHEN** the Compose Mac app is Caller on channel N and a board Picker on channel N applies the target color
+- **THEN** the Kotlin/Native CoreBluetooth scanner, loaded by the JVM app, delivers the color and the app completes the task
 
 #### Scenario: Rust and KMP simulators play together
 Manual: needs the Rust simulator from the `ese` branch.

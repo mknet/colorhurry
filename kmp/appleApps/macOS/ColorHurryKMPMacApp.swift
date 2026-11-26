@@ -2,7 +2,7 @@ import ColorHurryKit
 import SwiftUI
 
 /// Compose Multiplatform has no macOS native target, so the Mac app is
-/// SwiftUI on the Kotlin framework. The desktop app (`:desktopApp`) shows the
+/// SwiftUI on the Kotlin framework. The Compose Mac app (`:macApp`) shows the
 /// Compose screen on the JVM instead.
 @main
 struct ColorHurryKMPMacApp: App {

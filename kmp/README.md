@@ -8,9 +8,11 @@ runtime       Orbit MVI store, coroutine timer handler, GameController, ToneSynt
 conformance   openspec/specs scenarios as tests: pure core and Orbit store, every target (crates/core/tests)
 ui            one Compose Multiplatform screen: Android, iOS, desktop, browser
 androidApp    Android app: BLE scan + advertise (Picker and Caller), AudioTrack          (apps/android)
-apple         ColorHurryKit.xcframework: CoreBluetooth + AVAudioEngine + haptics in Kotlin (apps/apple/Shared)
+apple         ColorHurryKit.xcframework: CoreBluetooth + AVAudioEngine + haptics in Kotlin (apps/apple/Shared);
+              libcolorhurryble.dylib: the same CoreBluetooth scanner for macApp
 appleApps     iOS (Compose UI), macOS and watchOS (SwiftUI) apps on ColorHurryKit       (apps/apple)
-desktopApp    desktop simulator: Compose Desktop, UDP radio + scripts of crates/sim      (crates/sim)
+desktopSim    desktop simulator: Compose Desktop, UDP radio + scripts of crates/sim      (crates/sim)
+macApp        the game as a Compose Desktop app on the Mac, BLE via the apple dylib + JNA
 webShell      Web Audio, Web Bluetooth, visibility, Web Crypto for Kotlin/Wasm           (crates/web)
 webApp        browser Caller: Kotlin/Wasm + Compose
 webDom        browser Caller: Kotlin/Wasm + DOM, like crates/web
@@ -32,6 +34,7 @@ just watch-sim     # once: create a watchOS test simulator
 just test-watch    # the same tests on the watchOS simulator
 
 just android-run   # Android app on an emulator or phone
+just mac           # the game as a Compose app on the Mac (Caller over BLE); mac-dmg for a disk image
 just sim           # desktop simulator window (A/← Skip, B/→/Return Apply, Esc Mode); --lan, --script FILE
 just sim2          # two desktop simulators that play together
 just sim-interop   # headless: KMP Caller vs Rust Picker and back (needs the Rust simulator of the `ese` branch)

@@ -1,6 +1,7 @@
 package com.colorhurry.apple
 
 import com.colorhurry.core.ViewModel
+import com.colorhurry.runtime.CallerOnlyRadio
 import com.colorhurry.runtime.GameController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +21,7 @@ public fun interface Cancellable {
 public class AppleGame(platformName: String) {
     public val controller: GameController = GameController(
         tones = { AppleTonePlayer() },
-        radio = { AppleRadio(it, platformName) },
+        radio = { CallerOnlyRadio(it, platformName) { listener -> CoreBluetoothScanner(listener) } },
         platformName = platformName,
     )
 

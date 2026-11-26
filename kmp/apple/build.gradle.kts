@@ -24,6 +24,14 @@ kotlin {
         }
     }
 
+    // libcolorhurryble.dylib: the CoreBluetooth scanner with a C interface for
+    // the Compose Mac app on the JVM (see MacBleBridge.kt).
+    macosArm64 {
+        binaries.sharedLib {
+            baseName = "colorhurryble"
+        }
+    }
+
     applyDefaultHierarchyTemplate()
     sourceSets {
         appleMain.dependencies {

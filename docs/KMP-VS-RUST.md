@@ -15,6 +15,7 @@ Color Hurry exists twice in this repository: the Rust workspace (Crux core, `no_
 | watchOS `arm64_32` | nightly Rust + `rust-src` + custom XCFramework script | built-in target `watchosArm64` |
 | Browser | Rust/Wasm, DOM, ~50 KB gzip | Kotlin/Wasm, DOM, ~80 KB gzip; or Compose, ~4 MB gzip |
 | Desktop simulator | egui | Compose Desktop; **plays with the Rust simulator** over the same UDP radio |
+| Desktop game app with BLE | – (the Mac app is SwiftUI) | Compose Desktop on the Mac; **the Kotlin/Native CoreBluetooth code of the Apple apps as a dylib over JNA** |
 | Shared UI across platforms | no (SwiftUI, Compose, DOM, egui) | one Compose screen on Android, iOS, desktop and web |
 
 The port shows that KMP covers every app target of the project with less platform code and runs the acceptance specs on more platforms. Rust stays ahead on the microcontroller (KMP cannot go there at all) and on web bundle size.
@@ -115,7 +116,7 @@ The DOM variants are within a factor of 1.6. Compose on the web draws on a canva
 
 ## 5. Desktop simulator and radio interoperability
 
-`kmp/desktopApp` speaks the UDP radio of `crates/sim` byte for byte (BLE advertising data, ports 47470–47485, optional multicast) and reads its scripts. It uses the board shell's LCG seed, so the targets match the Rust simulator. `just sim-interop` runs both scripts headless:
+`kmp/desktopSim` speaks the UDP radio of `crates/sim` byte for byte (BLE advertising data, ports 47470–47485, optional multicast) and reads its scripts. It uses the board shell's LCG seed, so the targets match the Rust simulator. `just sim-interop` runs both scripts headless:
 
 ```text
 == KMP Caller vs Rust Picker      KMP: 0 failed check(s)   Rust: 0 failed check(s)
@@ -124,7 +125,29 @@ The DOM variants are within a factor of 1.6. Compose on the web draws on a canva
 
 Without a Picker, the Caller script fails at its last check (LED 9 stays Orange), so the round really ends through the radio.
 
-## 6. Apps verified
+## 6. Compose Mac app: JVM UI, Kotlin/Native Bluetooth
+
+`kmp/macApp` is the game (not the simulator) as a Compose Desktop app, next to the SwiftUI Mac app. The JVM has no Bluetooth API, and the Kotlin BLE libraries do not cover the desktop JVM. So the app borrows the radio of the Apple apps: `:apple` compiles the same `CoreBluetoothScanner` that the iOS, macOS and watchOS apps use into `libcolorhurryble.dylib` with four C functions (`MacBleBridge.kt`), and the JVM calls them through JNA. Both halves are Kotlin; the C interface is the only seam.
+
+```text
+Compose screen (ui) ─ GameController ─ CallerOnlyRadio (runtime, common Kotlin)
+                                            │ BleScanner
+         JVM: MacBleScanner (JNA) ── libcolorhurryble.dylib ── CoreBluetoothScanner (Kotlin/Native)
+         Apple apps:                                           CoreBluetoothScanner directly
+```
+
+| | Compose Mac app (`macApp`) | SwiftUI Mac app (`appleApps`) |
+|---|---|---|
+| UI | shared Compose screen | SwiftUI |
+| Radio | Kotlin/Native CoreBluetooth via JNA | the same Kotlin/Native CoreBluetooth, linked statically |
+| Role | Caller only (CoreBluetooth cannot advertise manufacturer data) | Caller only |
+| Own code | 146 lines Kotlin (+ 72 lines C bridge in `:apple`) | 205 lines Swift for three apps |
+| App size | 134 MB app, 72 MB dmg (with its own JVM runtime), dylib 2.1 MB | a few MB |
+| Bluetooth permission | Info.plist key from Gradle; started as an app bundle (`just mac`) | Info.plist key from xcodegen |
+
+Rust + Crux would need the same kind of bridge for a desktop app with BLE in a UI toolkit of another language; with egui it could call a Rust BLE crate directly.
+
+## 7. Apps verified
 
 | App | Built | Run |
 |---|---|---|
@@ -135,15 +158,16 @@ Without a Picker, the Caller script fails at its last check (LED 9 stays Orange)
 | Browser, Compose | production bundle | headless Chrome |
 | Browser, DOM | production bundle | headless Chrome |
 | Desktop simulator | app image | headless interop with the Rust simulator |
+| Compose Mac app (`macApp`) | app image (dmg with `just mac-dmg`) | Mac: Caller-only mode select, dylib loaded |
 
 Not verified here: real BLE between a phone and a board (needs hardware).
 
-## 7. Limits
+## 8. Limits
 
 **Kotlin Multiplatform**
 
 - No microcontroller: Kotlin/Native needs an operating system. The board firmware (`crates/cpb`, Embassy, SoftDevice Controller) has no KMP counterpart, so a mixed setup keeps Rust on the board and the shared radio protocol is the contract (the KMP port tests it against the Rust simulator).
-- Compose Multiplatform has no watchOS and no macOS-native target: those apps use SwiftUI (on the macOS desktop, the JVM app shows the Compose screen).
+- Compose Multiplatform has no watchOS and no macOS-native target: those apps use SwiftUI. On the Mac, Compose runs on the JVM and reaches CoreBluetooth only through a Kotlin/Native dylib; the app carries its own JVM (134 MB).
 - Swift interop goes through Objective-C: no Swift enums, generics erased, flows need a bridge.
 - A static debug framework links Kotlin/Native platform caches that reference symbols of newer SDKs; the apps link the release framework.
 - Kotlin/Native builds are slow: the release XCFramework (six slices) takes about 3.5 minutes.
