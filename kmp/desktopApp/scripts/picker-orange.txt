@@ -1,0 +1,21 @@
+# Picker on channel 4 that applies Orange.
+expect screen modeselect
+press a
+press a
+press a
+press a
+press b                 # step 4 = Picker on channel 4
+expect screen picker
+expect channel 4
+expect picker lightgreen
+press a                 # the selection runs from LightGreen through the spectrum
+press a
+press a
+press a
+press a
+press a
+press a
+press a
+expect picker orange
+press b                 # apply: the Picker sends Orange
+wait 3000

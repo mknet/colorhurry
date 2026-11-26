@@ -1,0 +1,100 @@
+# Color Hurry on Kotlin Multiplatform. Run from this directory (`cd kmp && just`)
+# or from the repo root with `just -f kmp/justfile <recipe>`.
+
+set working-directory := '.'
+
+# Gradle needs JDK 17 or 21 (the Kotlin DSL cannot parse every newer version string).
+export JAVA_HOME := `/usr/libexec/java_home -v 21 2>/dev/null || /usr/libexec/java_home -v 17 2>/dev/null || echo "$JAVA_HOME"`
+
+# The watchOS simulator for `test-watch` (name or UDID; create one with `just watch-sim`).
+watch_sim := "ColorHurry Watch 40mm"
+
+default:
+    @just --list
+
+# Core, runtime and spec scenarios on JVM, macOS, iOS simulator, JS and Wasm, plus the desktop tests.
+test:
+    ./gradlew :core:allTests :runtime:allTests :conformance:allTests :desktopApp:test
+
+# The spec scenarios only, on the JVM (fast).
+spec:
+    ./gradlew :conformance:jvmTest --rerun
+    @grep -h -o "\[[a-z]*\] [0-9]* scenarios[^<]*" conformance/build/test-results/jvmTest/*.xml
+
+# The same tests on the watchOS simulator (Kotlin/Native, arm64).
+test-watch:
+    ./gradlew :core:watchosSimulatorArm64Test :runtime:watchosSimulatorArm64Test :conformance:watchosSimulatorArm64Test -Pcolorhurry.watchSimulator="{{watch_sim}}"
+
+# Create the watchOS test simulator once (Series 6, 40 mm, on the newest installed watchOS runtime).
+watch-sim:
+    xcrun simctl create "{{watch_sim}}" com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-6-40mm $(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.watchOS-[0-9-]*' | tail -1)
+
+# Android app (debug APK in androidApp/build/outputs/apk/debug).
+android:
+    ./gradlew :androidApp:assembleDebug
+
+# Build and start the Android app on a running emulator or device.
+android-run: android
+    adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+    adb shell am start -n com.colorhurry.kmp/com.colorhurry.kmp.android.MainActivity
+
+# Desktop simulator window (Compose Desktop, UDP radio of crates/sim). Args: --lan, --script FILE.
+sim *args:
+    ./gradlew :desktopApp:run --args="{{args}}"
+
+# Two desktop simulators that play against each other.
+sim2: desktop-dist
+    {{desktop_bin}} & {{desktop_bin}}
+
+desktop_bin := "desktopApp/build/compose/binaries/main/app/ColorHurryKMP.app/Contents/MacOS/ColorHurryKMP"
+
+# The desktop simulator as an app with its own runtime.
+desktop-dist:
+    ./gradlew :desktopApp:createDistributable
+
+# KMP Caller vs Rust Picker and back, headless (Rust sim: `cargo build --release -p color-hurry-sim` on `ese`).
+sim-interop rust_sim="../target/release/color-hurry-sim" scripts="desktopApp/scripts": desktop-dist
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "== KMP Caller vs Rust Picker"
+    {{desktop_bin}} --headless --script {{scripts}}/caller-round.txt & caller=$!
+    sleep 1.5
+    {{rust_sim}} --headless --script {{scripts}}/picker-orange.txt
+    wait $caller
+    echo "== Rust Caller vs KMP Picker"
+    {{rust_sim}} --headless --script {{scripts}}/caller-round.txt & caller=$!
+    sleep 0.5
+    {{desktop_bin}} --headless --script {{scripts}}/picker-orange.txt
+    wait $caller
+
+# Browser Caller with the Compose UI (Kotlin/Wasm), dev server with reload.
+web:
+    ./gradlew :webApp:wasmJsBrowserDevelopmentRun --continuous
+
+# Lean browser Caller: Kotlin/Wasm and DOM, no Compose.
+web-dom:
+    ./gradlew :webDom:wasmJsBrowserDevelopmentRun --continuous
+
+# Production bundles of both web shells, with their sizes.
+web-dist:
+    ./gradlew :webApp:wasmJsBrowserDistribution :webDom:wasmJsBrowserDistribution
+    @for f in webApp/build/dist/wasmJs/productionExecutable/*.{wasm,js} webDom/build/dist/wasmJs/productionExecutable/*.{wasm,js}; do printf "%-90s %9d B  gzip %8d B\n" $f $(wc -c < $f) $(gzip -9c $f | wc -c); done
+
+# ColorHurryKit.xcframework (release): runtime, CoreBluetooth and audio in Kotlin, Compose on iOS.
+xcframework:
+    ./gradlew :apple:assembleColorHurryKitReleaseXCFramework
+
+# Generate the Xcode project and open it.
+apple: xcframework
+    cd appleApps && xcodegen generate && open ColorHurryKMP.xcodeproj
+
+# Build the iOS, macOS and watchOS apps without signing.
+apple-build: xcframework
+    cd appleApps && xcodegen generate
+    cd appleApps && xcodebuild -project ColorHurryKMP.xcodeproj -scheme ColorHurryKMP -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build -quiet
+    cd appleApps && xcodebuild -project ColorHurryKMP.xcodeproj -scheme ColorHurryKMPMac -destination 'platform=macOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build -quiet
+    cd appleApps && xcodebuild -project ColorHurryKMP.xcodeproj -target ColorHurryKMPWatch -sdk watchsimulator -arch arm64 SYMROOT=build/watch CODE_SIGNING_ALLOWED=NO build -quiet
+    cd appleApps && xcodebuild -project ColorHurryKMP.xcodeproj -target ColorHurryKMPWatch -sdk watchos -arch arm64_32 SYMROOT=build/watch CODE_SIGNING_ALLOWED=NO build -quiet
+
+# Everything that compiles on this Mac: all targets, apps and bundles.
+all: test android desktop-dist web-dist apple-build

@@ -1,0 +1,14 @@
+# Caller on channel 4. The simulator's first target is Orange (fixed random seed).
+# Run with picker-orange.txt: the Picker sends Orange, the Caller starts the next round.
+expect screen modeselect
+press a
+press a
+press a
+press a
+press a
+press b                 # step 5 = Caller on channel 4
+expect screen caller
+expect channel 4
+expect led 9 #ff7800    # the full ring shows the target: Orange
+wait 4000
+expect led 9 #0000a0    # task completed: the next target is Blue

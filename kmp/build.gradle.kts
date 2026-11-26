@@ -15,7 +15,11 @@ subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
         when {
             name.startsWith("watchos") && watchSimulator.isPresent -> device.set(watchSimulator)
-            name.startsWith("watchos") || name.startsWith("tvos") -> enabled = false
+            name.startsWith("watchos") || name.startsWith("tvos") -> {
+                // A disabled task still resolves its inputs, so name a device to skip the lookup.
+                device.set("unused")
+                onlyIf("no simulator named for this platform") { false }
+            }
         }
     }
 }
