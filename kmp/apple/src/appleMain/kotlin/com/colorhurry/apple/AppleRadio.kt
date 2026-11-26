@@ -14,6 +14,7 @@ import platform.CoreBluetooth.CBCentralManagerScanOptionAllowDuplicatesKey
 import platform.CoreBluetooth.CBManagerStatePoweredOff
 import platform.CoreBluetooth.CBManagerStatePoweredOn
 import platform.CoreBluetooth.CBManagerStateUnauthorized
+import platform.CoreBluetooth.CBManagerStateUnsupported
 import platform.CoreBluetooth.CBPeripheral
 import platform.Foundation.NSData
 import platform.Foundation.NSNumber
@@ -93,6 +94,7 @@ internal class AppleRadio(
                 CBManagerStatePoweredOn -> if (wantScan) startScan()
                 CBManagerStatePoweredOff -> listener.onStatus("Bluetooth off")
                 CBManagerStateUnauthorized -> listener.onStatus("Bluetooth permission denied")
+                CBManagerStateUnsupported -> listener.onStatus("No Bluetooth LE here (simulator?): play against a board on a device")
                 else -> listener.onStatus("Bluetooth state ${central.state}")
             }
         }

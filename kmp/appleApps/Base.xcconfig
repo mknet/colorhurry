@@ -1,0 +1,3 @@
+// Put your signing team in Local.xcconfig next to this file (gitignored):
+//     DEVELOPMENT_TEAM = <your team ID>
+#include? "Local.xcconfig"
