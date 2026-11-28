@@ -46,17 +46,30 @@ public fun webBluetoothAvailable(): Boolean = js("!!(navigator.bluetooth)")
  * Let the user choose a Color Hurry board, then watch its advertisements
  * (no GATT connection: the boards advertise non-connectable). Each
  * manufacturer payload for [companyId] goes to [onPayload] as "b0,b1,…".
+ *
+ * Chrome on macOS stops delivering advertisements after 30 to 40 seconds of
+ * `watchAdvertisements`, while the board keeps sending. So a watchdog restarts
+ * the watch on the same device after 3 seconds without an advertisement (no
+ * new dialog). A Picker that is choosing its next color sends nothing either;
+ * a restart then costs nothing. Each restart goes to [onLog].
  */
-public fun watchBoard(companyId: Int, onPayload: (String) -> Unit, onStatus: (String) -> Unit): Unit = js(
+public fun watchBoard(
+    companyId: Int,
+    onPayload: (String) -> Unit,
+    onStatus: (String) -> Unit,
+    onLog: (String) -> Unit,
+): Unit = js(
     """{
     (async () => {
-      if (!navigator.bluetooth) { onStatus('Web Bluetooth unavailable (Chrome/Edge + HTTPS/localhost)'); return; }
+      const status = (text) => { console.log('[ble]', text); onStatus(text); };
+      if (!navigator.bluetooth) { status('Web Bluetooth unavailable (Chrome/Edge + HTTPS/localhost)'); return; }
       try {
-        onStatus('Choose ColorHurry-CPB in the Chrome dialog…');
+        status('Choose ColorHurry-CPB in the Chrome dialog…');
         const device = await navigator.bluetooth.requestDevice({
           filters: [{ manufacturerData: [{ companyIdentifier: companyId }] }, { namePrefix: 'ColorHurry' }, { namePrefix: 'ColHurry' }],
           optionalManufacturerData: [companyId],
         });
+        console.log('[ble] chosen device', device.name, device.id);
         device.addEventListener('advertisementreceived', (ev) => {
           const view = ev.manufacturerData.get(companyId);
           if (!view) return;
@@ -64,12 +77,62 @@ public fun watchBoard(companyId: Int, onPayload: (String) -> Unit, onStatus: (St
           for (let i = 0; i < view.byteLength; i++) bytes.push(view.getUint8(i));
           onPayload(bytes.join(','));
         });
-        if (!device.watchAdvertisements) { onStatus('watchAdvertisements missing; enable chrome://flags/#enable-experimental-web-platform-features'); return; }
-        await device.watchAdvertisements();
-        onStatus('Linked to ' + (device.name || 'CPB') + ' (ads only, no GATT). Waiting for Picker color broadcasts…');
+        if (!device.watchAdvertisements) { status('watchAdvertisements missing; enable chrome://flags/#enable-experimental-web-platform-features'); return; }
+        let lastAd = Date.now();
+        device.addEventListener('advertisementreceived', () => { lastAd = Date.now(); });
+        let abort = new AbortController();
+        await device.watchAdvertisements({ signal: abort.signal });
+        status('Linked to ' + (device.name || 'CPB') + ' (ads only, no GATT). Waiting for Picker color broadcasts…');
+        let restarts = 0;
+        let restarting = false;
+        setInterval(async () => {
+          if (restarting || Date.now() - lastAd < 3000) return;
+          restarting = true;
+          restarts++;
+          try {
+            abort.abort();
+            abort = new AbortController();
+            await device.watchAdvertisements({ signal: abort.signal });
+            onLog('radio: no advertisement for 3 s, watch restarted (restart ' + restarts + ')');
+          } catch (e) {
+            onLog('radio: watch restart failed: ' + e);
+          }
+          lastAd = Date.now();
+          restarting = false;
+        }, 1000);
       } catch (e) {
-        onStatus('Connect cancelled/failed: ' + e);
+        status('Connect cancelled/failed: ' + e);
       }
     })();
+    }""",
+)
+
+/**
+ * One line of the game log, with the time of day in milliseconds: on the page
+ * (a box at the bottom, newest line first, hits green, explosions red) and in
+ * the browser console.
+ */
+public fun gameLog(line: String): Unit = js(
+    """{
+    const text = new Date().toISOString().slice(11, 23) + '  ' + line;
+    console.log('[game] ' + text);
+    let box = document.getElementById('game-log');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'game-log';
+      box.style.cssText = 'font:12px/1.4 ui-monospace,monospace;max-height:40vh;overflow:auto;margin:12px auto;max-width:900px;padding:8px 12px;border:1px solid #444;border-radius:8px;background:#111;color:#ccc;position:relative;z-index:10';
+      const title = document.createElement('div');
+      title.textContent = 'Game log (newest first)';
+      title.style.cssText = 'font-weight:bold;margin-bottom:4px;color:#fff';
+      box.appendChild(title);
+      document.body.appendChild(box);
+    }
+    const row = document.createElement('div');
+    row.textContent = text;
+    if (line.startsWith('round over: hit')) row.style.color = '#4ade80';
+    else if (line.startsWith('round over: explosion')) row.style.color = '#f87171';
+    else if (line.startsWith('round: ')) row.style.color = '#fff';
+    box.insertBefore(row, box.children[1] || null);
+    while (box.children.length > 201) box.removeChild(box.lastChild);
     }""",
 )

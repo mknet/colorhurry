@@ -27,7 +27,7 @@
 - [x] 5.2 Android app (BLE scan and advertise, tones), run on an emulator
 - [x] 5.3 Kotlin framework for Apple with CoreBluetooth, audio and haptics in Kotlin; iOS (Compose), macOS and watchOS (SwiftUI) apps, iOS and watchOS run on simulators
 - [x] 5.4 Desktop simulator with the UDP radio and the scripts of `crates/sim`; headless interop with the Rust simulator in both roles
-- [x] 5.5 Browser Caller in Kotlin/Wasm with Compose and as a lean DOM shell (Web Audio, Web Bluetooth, visibility)
+- [x] 5.5 Browser Caller in Kotlin/Wasm with Compose and as a lean DOM shell (Web Audio, Web Bluetooth, visibility); a game log on the page, and a watchdog that restarts `watchAdvertisements` after 3 s of silence, because Chrome on macOS stops delivering advertisements after 30 to 40 s
 - [ ] 5.6 Play a round against a board over real BLE (Android, iPhone, Mac, Compose Mac app, watch, browser). Done on 2026-11-28: Android (Huawei Mate 20 lite, Picker and Caller), iPhone 12 mini, Compose Mac app. Open: watch, browser
 - [x] 5.7 Compose Desktop game app for the Mac: shared Caller-only radio, CoreBluetooth scanner of `:apple` as a dylib over JNA, Bluetooth usage text in the app bundle
 
