@@ -20,6 +20,12 @@ Color Hurry exists twice in this repository: the Rust workspace (Crux core, `no_
 
 The port shows that KMP covers every app target of the project with less platform code and runs the acceptance specs on more platforms. Rust stays ahead on the microcontroller (KMP cannot go there at all) and on web bundle size.
 
+**Same pattern, two cores.** Both stacks follow "events in, effects out", but they are two independent implementations: the KMP port does not call the Rust core. What keeps them in step is outside both: the scenarios in `openspec/specs`, which run as tests on both sides, and the BLE payload v4, which lets a KMP app play against a Rust board. They differ in what they share and how far it reaches:
+
+- **Rust shares further down.** The same core runs on the microcontroller, in the browser and in the apps. Around it, every platform writes its own loop that runs the effects, its own timers (Embassy on the board, `TaskTimeHandler` in Swift, `CoroutineTimeHandler` in Kotlin) and its own UI. To Swift and Kotlin the core crosses a serialized FFI boundary.
+- **KMP shares further up.** Core, runtime (one Orbit store with one timer handler) and even the UI (one Compose screen) are shared, and the apps call Kotlin directly. It stops at the operating system: no board.
+- **The core itself** differs in one design choice. Crux returns a `Command`, a small program of effects with continuations attached at the call site (`then_send`), and mutates the model in place. The KMP core is a pure function that returns a new immutable model and a flat list of effect values, and every request carries its own continuation (`resolve`).
+
 ## 1. The core
 
 Both cores are pure, platform-free and implement the same state machine line by line (`crates/core/src/lib.rs` ↔ `alternatives/kmp/core/src/commonMain/.../ColorHurry.kt`).
