@@ -17,7 +17,7 @@ settings:
     # The framework has no x86_64 simulator slice.
     EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
     EXCLUDED_ARCHS[sdk=watchsimulator*]: x86_64
-# `just xcframework` (in kmp/) builds ../apple/build/XCFrameworks/release/ColorHurryKit.xcframework:
+# `just xcframework` (in alternatives/kmp/) builds ../apple/build/XCFrameworks/release/ColorHurryKit.xcframework:
 # Kotlin core, Orbit runtime, CoreBluetooth and audio in Kotlin, and on iOS the Compose UI.
 targets:
   ColorHurryKMP:

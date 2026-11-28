@@ -2,7 +2,7 @@
 
 ## 1. Build
 
-- [x] 1.1 Add the Gradle build in `kmp/` (wrapper, version catalog, modules) and `kmp/justfile`
+- [x] 1.1 Add the Gradle build in `alternatives/kmp/` (wrapper, version catalog, modules) and `alternatives/kmp/justfile`
 
 ## 2. Core
 
@@ -33,4 +33,5 @@
 
 ## 6. Docs
 
-- [x] 6.1 `kmp/README.md` and `docs/KMP-VS-RUST.md` with measured numbers
+- [x] 6.1 `alternatives/kmp/README.md` and `docs/KMP-VS-RUST.md` with measured numbers
+- [x] 6.2 Move the port to `alternatives/kmp/` and add `alternatives/README.md` with placeholders for further alternatives (Flutter, C++ with immer and lager)

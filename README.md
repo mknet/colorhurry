@@ -10,6 +10,7 @@ crates/web     Browser shell (one caller board + experimental live BLE scan)
 crates/ffi     Core over FFI for the native apps (Crux bridge + BoltFFI, facet typegen)
 apps/apple     Native SwiftUI + CoreBluetooth shells (iOS, macOS, watchOS) on the Rust core
 apps/android   Native Kotlin Compose + Android BLE shell on the Rust core
+alternatives   The same game in other stacks: Kotlin Multiplatform (done), Flutter and C++ (ideas)
 ```
 
 Tests: `just test` runs the unit tests in `crates/core` and the scenarios in `openspec/specs`: the spec scenarios run as tests.

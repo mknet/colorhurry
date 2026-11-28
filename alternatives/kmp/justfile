@@ -1,5 +1,5 @@
-# Color Hurry on Kotlin Multiplatform. Run from this directory (`cd kmp && just`)
-# or from the repo root with `just -f kmp/justfile <recipe>`.
+# Color Hurry on Kotlin Multiplatform. Run from this directory (`cd alternatives/kmp && just`)
+# or from the repo root with `just -f alternatives/kmp/justfile <recipe>`.
 
 set working-directory := '.'
 
@@ -65,7 +65,7 @@ desktop-dist:
     ./gradlew :desktopSim:createDistributable
 
 # KMP Caller vs Rust Picker and back, headless (Rust sim: `cargo build --release -p color-hurry-sim` on `ese`).
-sim-interop rust_sim="../target/release/color-hurry-sim" scripts="desktopSim/scripts": desktop-dist
+sim-interop rust_sim="../../target/release/color-hurry-sim" scripts="desktopSim/scripts": desktop-dist
     #!/usr/bin/env bash
     set -euo pipefail
     echo "== KMP Caller vs Rust Picker"

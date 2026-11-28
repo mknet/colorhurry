@@ -1,6 +1,6 @@
 # Rust + Crux vs. Kotlin Multiplatform: the same game twice
 
-Color Hurry exists twice in this repository: the Rust workspace (Crux core, `no_std`, firmware, WebAssembly, FFI apps) and the Kotlin Multiplatform port in [`kmp/`](../kmp/README.md) (Orbit MVI, Compose Multiplatform). Both implement the same specs in `openspec/specs`, and both run the spec scenarios as tests. This page compares them with numbers measured on one MacBook (Apple Silicon, Xcode 26.3, Kotlin 2.4.21, Orbit 12.0.1, Compose Multiplatform 1.12.2, Rust stable, Crux `no_std` spike) in November 2026.
+Color Hurry exists twice in this repository: the Rust workspace (Crux core, `no_std`, firmware, WebAssembly, FFI apps) and the Kotlin Multiplatform port in [`alternatives/kmp/`](../alternatives/kmp/README.md) (Orbit MVI, Compose Multiplatform). Both implement the same specs in `openspec/specs`, and both run the spec scenarios as tests. This page compares them with numbers measured on one MacBook (Apple Silicon, Xcode 26.3, Kotlin 2.4.21, Orbit 12.0.1, Compose Multiplatform 1.12.2, Rust stable, Crux `no_std` spike) in November 2026.
 
 ## Summary
 
@@ -22,9 +22,9 @@ The port shows that KMP covers every app target of the project with less platfor
 
 ## 1. The core
 
-Both cores are pure, platform-free and implement the same state machine line by line (`crates/core/src/lib.rs` ↔ `kmp/core/src/commonMain/.../ColorHurry.kt`).
+Both cores are pure, platform-free and implement the same state machine line by line (`crates/core/src/lib.rs` ↔ `alternatives/kmp/core/src/commonMain/.../ColorHurry.kt`).
 
-| | Rust (`crates/core`) | KMP (`kmp/core`) |
+| | Rust (`crates/core`) | KMP (`alternatives/kmp/core`) |
 |---|---|---|
 | Code lines (no comments, no tests) | 856 | 612 |
 | Dependencies | `crux_core`, `crux_time`, `facet`, `serde` | none |
@@ -74,7 +74,7 @@ Rust ships the core to the apps through `crates/ffi`: the Crux bridge serializes
 
 In KMP, the apps call Kotlin directly. Everything that the Rust apps write once per language exists once:
 
-| Shared once in KMP (`kmp/runtime`, `kmp/ui`, `kmp/apple`) | Rust apps |
+| Shared once in KMP (`alternatives/kmp/runtime`, `alternatives/kmp/ui`, `alternatives/kmp/apple`) | Rust apps |
 |---|---|
 | `GameController` (events, side effects, hints) | `GameController.swift` + `GameController.kt` |
 | `ToneSynth` (PCM samples) | in `TonePlayer.swift` and `TonePlayer.kt` |
@@ -112,11 +112,11 @@ Note: state and side effects are two flows. In an `orbit-test` test, a state can
 | KMP `webDom` (Kotlin/Wasm, DOM, incl. Orbit + coroutines): wasm + JS | 212 KB + 11 KB | 76 KB + 4 KB |
 | KMP `webApp` (Kotlin/Wasm, Compose): app wasm + Skia wasm + JS | 1.9 MB + 8.6 MB + 0.3 MB | 0.6 MB + 3.3 MB + 0.06 MB |
 
-The DOM variants are within a factor of 1.6. Compose on the web draws on a canvas with Skia, which costs about 4 MB gzip; in return the browser shows the same screen as the phones. Both stacks reach Web Bluetooth and Web Audio: Rust through `web-sys` bindings, Kotlin/Wasm through small `js("…")` snippets (`kmp/webShell/.../Browser.kt`). Both web shells are Callers only, because a browser cannot advertise.
+The DOM variants are within a factor of 1.6. Compose on the web draws on a canvas with Skia, which costs about 4 MB gzip; in return the browser shows the same screen as the phones. Both stacks reach Web Bluetooth and Web Audio: Rust through `web-sys` bindings, Kotlin/Wasm through small `js("…")` snippets (`alternatives/kmp/webShell/.../Browser.kt`). Both web shells are Callers only, because a browser cannot advertise.
 
 ## 5. Desktop simulator and radio interoperability
 
-`kmp/desktopSim` speaks the UDP radio of `crates/sim` byte for byte (BLE advertising data, ports 47470–47485, optional multicast) and reads its scripts. It uses the board shell's LCG seed, so the targets match the Rust simulator. `just sim-interop` runs both scripts headless:
+`alternatives/kmp/desktopSim` speaks the UDP radio of `crates/sim` byte for byte (BLE advertising data, ports 47470–47485, optional multicast) and reads its scripts. It uses the board shell's LCG seed, so the targets match the Rust simulator. `just sim-interop` runs both scripts headless:
 
 ```text
 == KMP Caller vs Rust Picker      KMP: 0 failed check(s)   Rust: 0 failed check(s)
@@ -127,7 +127,7 @@ Without a Picker, the Caller script fails at its last check (LED 9 stays Orange)
 
 ## 6. Compose Mac app: JVM UI, Kotlin/Native Bluetooth
 
-`kmp/macApp` is the game (not the simulator) as a Compose Desktop app, next to the SwiftUI Mac app. The JVM has no Bluetooth API, and the Kotlin BLE libraries do not cover the desktop JVM. So the app borrows the radio of the Apple apps: `:apple` compiles the same `CoreBluetoothScanner` that the iOS, macOS and watchOS apps use into `libcolorhurryble.dylib` with four C functions (`MacBleBridge.kt`), and the JVM calls them through JNA. Both halves are Kotlin; the C interface is the only seam.
+`alternatives/kmp/macApp` is the game (not the simulator) as a Compose Desktop app, next to the SwiftUI Mac app. The JVM has no Bluetooth API, and the Kotlin BLE libraries do not cover the desktop JVM. So the app borrows the radio of the Apple apps: `:apple` compiles the same `CoreBluetoothScanner` that the iOS, macOS and watchOS apps use into `libcolorhurryble.dylib` with four C functions (`MacBleBridge.kt`), and the JVM calls them through JNA. Both halves are Kotlin; the C interface is the only seam.
 
 ```text
 Compose screen (ui) ─ GameController ─ CallerOnlyRadio (runtime, common Kotlin)

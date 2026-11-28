@@ -1,6 +1,6 @@
 # Color Hurry on Kotlin Multiplatform
 
-The same game as the Rust workspace, ported to Kotlin Multiplatform (KMP) with Orbit MVI: one core, the same spec scenarios, the same apps, the same browser integration and the same radio protocol. The comparison with Rust and Crux is in [../docs/KMP-VS-RUST.md](../docs/KMP-VS-RUST.md).
+The same game as the Rust workspace, ported to Kotlin Multiplatform (KMP) with Orbit MVI: one core, the same spec scenarios, the same apps, the same browser integration and the same radio protocol. The comparison with Rust and Crux is in [../../docs/KMP-VS-RUST.md](../../docs/KMP-VS-RUST.md).
 
 ```text
 core          Event / Model / Effect / update / view in common Kotlin, no dependency   (crates/core)
@@ -27,7 +27,7 @@ webDom        browser Caller: Kotlin/Wasm + DOM, like crates/web
 ## Run
 
 ```bash
-cd kmp
+cd alternatives/kmp
 just test          # core, runtime, spec scenarios: JVM, macOS, iOS simulator, JS, Wasm (+ desktop tests)
 just spec          # only the spec scenarios on the JVM: "[core] 125 scenarios: 85 passed, 40 manual, 0 failed"
 just watch-sim     # once: create a watchOS test simulator

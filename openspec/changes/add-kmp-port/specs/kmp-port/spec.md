@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Kotlin Multiplatform core
-The `kmp/core` module SHALL port the game core to common Kotlin without dependencies: the same events, model, effects, view model, palette, tones and BLE payload v4 as `crates/core`. Its `update` SHALL be a pure function of an event and an immutable model that returns the next model and the effects as values.
+The `alternatives/kmp/core` module SHALL port the game core to common Kotlin without dependencies: the same events, model, effects, view model, palette, tones and BLE payload v4 as `crates/core`. Its `update` SHALL be a pure function of an event and an immutable model that returns the next model and the effects as values.
 
 #### Scenario: Core compiles for every target
 Manual: this run of Gradle is the check.
@@ -19,7 +19,7 @@ Manual: this run of Gradle is the check.
 - **THEN** every automated scenario passes on the JVM, on Kotlin/Native, on Kotlin/Wasm and on Kotlin/JS
 
 ### Requirement: Orbit MVI runtime
-The `kmp/runtime` module SHALL run the core in an Orbit MVI container: the model is the internal state, the view model is the external state, tones and radio ops are side effects, and the random byte and the timers are answered by capabilities. The module SHALL ship one coroutine timer handler for all targets.
+The `alternatives/kmp/runtime` module SHALL run the core in an Orbit MVI container: the model is the internal state, the view model is the external state, tones and radio ops are side effects, and the random byte and the timers are answered by capabilities. The module SHALL ship one coroutine timer handler for all targets.
 
 #### Scenario: Store plays a round
 Manual: this run of Gradle is the check.

@@ -37,7 +37,7 @@ abstract class GenerateSpecs : DefaultTask() {
 }
 
 val generateSpecs = tasks.register<GenerateSpecs>("generateSpecs") {
-    specs.set(rootProject.layout.projectDirectory.dir("../openspec/specs"))
+    specs.set(rootProject.layout.projectDirectory.dir("../../openspec/specs"))
     output.set(layout.buildDirectory.dir("generated/specs"))
 }
 
