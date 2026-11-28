@@ -109,8 +109,8 @@ public fun watchBoard(
 
 /**
  * One line of the game log, with the time of day in milliseconds: on the page
- * (a box at the bottom, newest line first, hits green, explosions red) and in
- * the browser console.
+ * (a box floating at the bottom right, above a Compose canvas too, newest line
+ * first, hits green, explosions red) and in the browser console.
  */
 public fun gameLog(line: String): Unit = js(
     """{
@@ -120,7 +120,7 @@ public fun gameLog(line: String): Unit = js(
     if (!box) {
       box = document.createElement('div');
       box.id = 'game-log';
-      box.style.cssText = 'font:12px/1.4 ui-monospace,monospace;max-height:40vh;overflow:auto;margin:12px auto;max-width:900px;padding:8px 12px;border:1px solid #444;border-radius:8px;background:#111;color:#ccc;position:relative;z-index:10';
+      box.style.cssText = 'font:12px/1.4 ui-monospace,monospace;position:fixed;right:12px;bottom:12px;width:min(560px,calc(100vw - 24px));max-height:35vh;overflow:auto;padding:8px 12px;border:1px solid #444;border-radius:8px;background:rgba(17,17,17,0.92);color:#ccc;z-index:1000';
       const title = document.createElement('div');
       title.textContent = 'Game log (newest first)';
       title.style.cssText = 'font-weight:bold;margin-bottom:4px;color:#fff';

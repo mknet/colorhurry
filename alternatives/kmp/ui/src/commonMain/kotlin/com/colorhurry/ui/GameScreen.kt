@@ -105,7 +105,8 @@ fun GameScreen(
                 Label(game.modeHint(view), AppColors.Muted, 13.sp)
                 Spacer(Modifier.height(8.dp))
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    LedRing(view.leds, Modifier.fillMaxSize())
+                    // No fillMaxSize: aspectRatio then picks the largest square that fits, also in a wide window.
+                    LedRing(view.leds)
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
