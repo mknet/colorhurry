@@ -9,3 +9,4 @@ local.properties
 appleApps/*.xcodeproj/
 appleApps/**/xcuserdata/
 appleApps/build/
+appleApps/Local.xcconfig
