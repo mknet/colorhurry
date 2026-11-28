@@ -1,0 +1,36 @@
+{
+  "name": "color-hurry-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Color Hurry Node.js shell in TypeScript: napi binding + BLE + Web UI",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "build:native": "npm run build --prefix ../../crates/nodejs",
+    "start": "node src/server.ts",
+    "check": "tsc"
+  },
+  "dependencies": {
+    "color-hurry-nodejs": "file:../../crates/nodejs",
+    "ws": "^8.18.3"
+  },
+  "optionalDependencies": {
+    "@abandonware/noble": "^1.9.2-26",
+    "@abandonware/bleno": "^0.6.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT OR Apache-2.0",
+  "allowScripts": {
+    "@abandonware/noble": true,
+    "@abandonware/bleno": true,
+    "@abandonware/bluetooth-hci-socket": true,
+    "usb": true
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/ws": "^8",
+    "typescript": "^5.9"
+  }
+}
