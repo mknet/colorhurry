@@ -1,0 +1,105 @@
+name: ColorHurryKMP
+options:
+  bundleIdPrefix: com.colorhurry.kmp
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+    watchOS: "10.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+# Signing team (for devices and Bluetooth on the Mac) in the gitignored Local.xcconfig.
+configFiles:
+  Debug: Base.xcconfig
+  Release: Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    # The framework has no x86_64 simulator slice.
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+    EXCLUDED_ARCHS[sdk=watchsimulator*]: x86_64
+# `just xcframework` (in alternatives/kmp/) builds ../apple/build/XCFrameworks/release/ColorHurryKit.xcframework:
+# Kotlin core, Orbit runtime, CoreBluetooth and audio in Kotlin, and on iOS the Compose UI.
+targets:
+  ColorHurryKMP:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources: [iOS, Shared]
+    dependencies:
+      - framework: ../apple/build/XCFrameworks/release/ColorHurryKit.xcframework
+        embed: false
+      - sdk: CoreBluetooth.framework
+      - sdk: AVFAudio.framework
+      - sdk: Metal.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.colorhurry.kmp
+        PRODUCT_NAME: ColorHurryKMP
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_FILE: iOS/Info.plist
+        OTHER_LDFLAGS: [-lsqlite3, -lc++]
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Color Hurry KMP
+        UILaunchScreen: {}
+        CADisableMinimumFrameDurationOnPhone: true
+        NSBluetoothAlwaysUsageDescription: Color Hurry scans for board color advertisements to play as Caller.
+        UIBackgroundModes: [bluetooth-central]
+  ColorHurryKMPMac:
+    type: application
+    platform: macOS
+    scheme: {}
+    sources: [macOS, Shared]
+    dependencies:
+      - framework: ../apple/build/XCFrameworks/release/ColorHurryKit.xcframework
+        embed: false
+      - sdk: CoreBluetooth.framework
+      - sdk: AVFAudio.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.colorhurry.kmp.mac
+        PRODUCT_NAME: ColorHurryKMP
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_FILE: macOS/Info.plist
+        OTHER_LDFLAGS: [-lc++]
+        CODE_SIGN_STYLE: Automatic
+    entitlements:
+      path: macOS/ColorHurryKMP.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.device.bluetooth: true
+    info:
+      path: macOS/Info.plist
+      properties:
+        CFBundleDisplayName: Color Hurry KMP
+        LSApplicationCategoryType: public.app-category.games
+        NSBluetoothAlwaysUsageDescription: Color Hurry scans for board color advertisements to play as Caller.
+  ColorHurryKMPWatch:
+    type: application
+    platform: watchOS
+    scheme: {}
+    sources: [watchOS, Shared]
+    dependencies:
+      - framework: ../apple/build/XCFrameworks/release/ColorHurryKit.xcframework
+        embed: false
+      - sdk: CoreBluetooth.framework
+      - sdk: AVFAudio.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.colorhurry.kmp.watch
+        PRODUCT_NAME: ColorHurryKMP
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_FILE: watchOS/Info.plist
+        OTHER_LDFLAGS: [-lc++]
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: watchOS/Info.plist
+      properties:
+        CFBundleDisplayName: Color Hurry KMP
+        WKApplication: true
+        WKWatchOnly: true
+        NSBluetoothAlwaysUsageDescription: Color Hurry scans for board color advertisements to play as Caller.

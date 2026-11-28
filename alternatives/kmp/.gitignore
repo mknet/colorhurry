@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+# Xcode
+appleApps/*.xcodeproj/
+appleApps/**/xcuserdata/
+appleApps/build/
+appleApps/Local.xcconfig
